@@ -9,6 +9,7 @@ export default defineConfig({
     name: "gettubekit",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-13",
+    domains: ["gettubekit.com", "www.gettubekit.com"],
     observability: {
       enabled: true,
       traces: {
