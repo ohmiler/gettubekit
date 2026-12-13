@@ -375,14 +375,14 @@ export function ThumbnailDownloader({ locale = "en" }: ThumbnailDownloaderProps)
 
             <div className="flex flex-wrap items-center gap-2">
               <Link
-                href={`/youtube-thumbnail-preview?v=${videoId}`}
+                href={`${locale === "th" ? "/th" : ""}/youtube-thumbnail-preview?v=${videoId}`}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
               >
                 <Eye className="h-3.5 w-3.5" />
                 {t.previewTool}
               </Link>
               <Link
-                href={`/youtube-thumbnail-palette?v=${videoId}`}
+                href={`${locale === "th" ? "/th" : ""}/youtube-thumbnail-palette?v=${videoId}`}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
               >
                 <Palette className="h-3.5 w-3.5" />

@@ -18,6 +18,11 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: `${SITE_URL}/youtube-thumbnail-palette`,
+    languages: {
+      en: `${SITE_URL}/youtube-thumbnail-palette`,
+      th: `${SITE_URL}/th/youtube-thumbnail-palette`,
+      "x-default": `${SITE_URL}/youtube-thumbnail-palette`,
+    },
   },
 };
 

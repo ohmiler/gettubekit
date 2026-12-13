@@ -12,17 +12,28 @@ interface Swatch {
   lightText: boolean;
 }
 
+interface ColorPaletteAnalyzerProps {
+  locale?: "en" | "th";
+}
+
 function rgbToHex(r: number, g: number, b: number): string {
   return (
     "#" +
     [r, g, b]
-      .map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0"))
+      .map((v) =>
+        Math.max(0, Math.min(255, Math.round(v)))
+          .toString(16)
+          .padStart(2, "0")
+      )
       .join("")
       .toUpperCase()
   );
 }
 
-function colorDistance(a: [number, number, number], b: [number, number, number]) {
+function colorDistance(
+  a: [number, number, number],
+  b: [number, number, number]
+) {
   return Math.sqrt(
     (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2
   );
@@ -58,7 +69,6 @@ function extractPaletteFromImage(img: HTMLImageElement): Swatch[] {
     const g = data[i + 1];
     const b = data[i + 2];
 
-    // Quantize into 24-step buckets
     const qr = Math.round(r / 24) * 24;
     const qg = Math.round(g / 24) * 24;
     const qb = Math.round(b / 24) * 24;
@@ -103,52 +113,70 @@ function extractPaletteFromImage(img: HTMLImageElement): Swatch[] {
   return picked;
 }
 
-export function ColorPaletteAnalyzer() {
+export function ColorPaletteAnalyzer({
+  locale = "en",
+}: ColorPaletteAnalyzerProps) {
+  const isThai = locale === "th";
   const searchParams = useSearchParams();
-  const [urlInput, setUrlInput] = useState("");
-  const [imageSrc, setImageSrc] = useState<string | null>(null);
+  const initialId = extractYouTubeVideoId(searchParams.get("v") || "");
+
+  const [urlInput, setUrlInput] = useState(
+    initialId ? `https://www.youtube.com/watch?v=${initialId}` : ""
+  );
+  const [imageSrc, setImageSrc] = useState<string | null>(
+    initialId ? getProxyThumbnailUrl(initialId, "hqdefault", false) : null
+  );
   const [swatches, setSwatches] = useState<Swatch[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const analyzeSrc = useCallback((src: string) => {
-    setError(null);
-    setImageSrc(src);
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      try {
-        const result = extractPaletteFromImage(img);
-        setSwatches(result);
-      } catch {
-        setError("Could not analyze image pixels.");
-      }
-    };
-    img.onerror = () => {
-      setError("Could not load thumbnail for this video.");
-    };
-    img.src = src;
-  }, []);
+  const loadPalette = useCallback(
+    (src: string) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          const result = extractPaletteFromImage(img);
+          setSwatches(result);
+          setError(null);
+        } catch {
+          setError(
+            isThai
+              ? "ไม่สามารถวิเคราะห์พิกเซลของรูปภาพนี้ได้"
+              : "Could not analyze image pixels."
+          );
+        }
+      };
+      img.onerror = () => {
+        setError(
+          isThai
+            ? "ไม่สามารถโหลดรูปปกของวิดีโอนี้ได้"
+            : "Could not load thumbnail for this video."
+        );
+      };
+      img.src = src;
+    },
+    [isThai]
+  );
 
   useEffect(() => {
-    const v = searchParams.get("v");
-    if (v) {
-      const id = extractYouTubeVideoId(v);
-      if (id) {
-        setUrlInput(`https://www.youtube.com/watch?v=${id}`);
-        analyzeSrc(getProxyThumbnailUrl(id, "hqdefault", false));
-      }
-    }
-  }, [searchParams, analyzeSrc]);
+    if (!imageSrc) return;
+    loadPalette(imageSrc);
+  }, [imageSrc, loadPalette]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const id = extractYouTubeVideoId(urlInput);
     if (!id) {
-      setError("Please paste a valid YouTube video URL or 11-character ID.");
+      setError(
+        isThai
+          ? "กรุณาวางลิงก์ YouTube หรือรหัสวิดีโอ 11 หลักให้ถูกต้อง"
+          : "Please paste a valid YouTube video URL or 11-character ID."
+      );
       return;
     }
-    analyzeSrc(getProxyThumbnailUrl(id, "hqdefault", false));
+    setError(null);
+    setImageSrc(getProxyThumbnailUrl(id, "hqdefault", false));
   };
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -157,7 +185,8 @@ export function ColorPaletteAnalyzer() {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
-        analyzeSrc(reader.result);
+        setError(null);
+        setImageSrc(reader.result);
       }
     };
     reader.readAsDataURL(file);
@@ -180,12 +209,19 @@ export function ColorPaletteAnalyzer() {
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-2.5 sm:flex-row">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-2.5 sm:flex-row"
+        >
           <input
             type="text"
             value={urlInput}
             onChange={(e) => setUrlInput(e.target.value)}
-            placeholder="Paste a YouTube video URL to extract its color palette..."
+            placeholder={
+              isThai
+                ? "วางลิงก์คลิป YouTube เพื่อดูชุดสีเด่นจากปกคลิป..."
+                : "Paste a YouTube video URL to extract its color palette..."
+            }
             className="h-11 flex-1 rounded-xl border border-zinc-300 bg-zinc-50 px-4 text-sm text-slate-900 focus:border-rose-500 focus:bg-white focus:outline-none"
           />
           <button
@@ -193,14 +229,14 @@ export function ColorPaletteAnalyzer() {
             className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 text-sm font-semibold text-white hover:bg-rose-700"
           >
             <Search className="h-4 w-4" />
-            Analyze Colors
+            {isThai ? "วิเคราะห์ชุดสี" : "Analyze Colors"}
           </button>
         </form>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4">
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-zinc-100">
             <Upload className="h-3.5 w-3.5" />
-            Upload Local Thumbnail
+            {isThai ? "อัปโหลดรูปปกจากเครื่อง" : "Upload Local Thumbnail"}
             <input
               type="file"
               accept="image/*"
@@ -214,12 +250,15 @@ export function ColorPaletteAnalyzer() {
             onClick={() => {
               const sample = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
               setUrlInput(sample);
-              analyzeSrc(getProxyThumbnailUrl("dQw4w9WgXcQ", "hqdefault", false));
+              setError(null);
+              setImageSrc(
+                getProxyThumbnailUrl("dQw4w9WgXcQ", "hqdefault", false)
+              );
             }}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 hover:text-rose-700"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Try sample thumbnail
+            {isThai ? "ลองใช้ปกคลิปตัวอย่าง" : "Try sample thumbnail"}
           </button>
         </div>
 
@@ -236,13 +275,17 @@ export function ColorPaletteAnalyzer() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={imageSrc}
-              alt="Analyzed YouTube thumbnail"
+              alt={
+                isThai
+                  ? "รูปปกคลิป YouTube ที่นำมาวิเคราะห์สี"
+                  : "Analyzed YouTube thumbnail"
+              }
               className="aspect-video w-full rounded-xl object-cover"
             />
 
             <div className="mt-4 flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-700">
-                CSS Palette Variables
+                {isThai ? "โค้ดตัวแปรสี CSS" : "CSS Palette Variables"}
               </span>
               <button
                 type="button"
@@ -251,11 +294,13 @@ export function ColorPaletteAnalyzer() {
               >
                 {copied === "css" ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" /> Copied
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />{" "}
+                    {isThai ? "คัดลอกแล้ว" : "Copied"}
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5" /> Copy CSS
+                    <Copy className="h-3.5 w-3.5" />{" "}
+                    {isThai ? "คัดลอก CSS" : "Copy CSS"}
                   </>
                 )}
               </button>
@@ -291,7 +336,13 @@ export function ColorPaletteAnalyzer() {
                       swatch.lightText ? "text-white/90" : "text-slate-900/80"
                     }`}
                   >
-                    {copied === swatch.hex ? "Copied!" : "Click to copy"}
+                    {copied === swatch.hex
+                      ? isThai
+                        ? "คัดลอกแล้ว!"
+                        : "Copied!"
+                      : isThai
+                        ? "คลิกเพื่อคัดลอก"
+                        : "Click to copy"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between px-3.5 py-2.5 text-xs text-slate-600">

@@ -6,7 +6,7 @@ export function Footer() {
   return (
     <footer className="mt-20 border-t border-zinc-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid gap-10 md:grid-cols-4">
+        <div className="grid gap-10 md:grid-cols-5">
           <div className="md:col-span-2">
             <Link
               href="/"
@@ -50,31 +50,57 @@ export function Footer() {
 
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-900">
-              Languages
+              ภาษาไทย (Thai)
             </h2>
             <ul className="mt-3 space-y-2.5 text-sm">
-              <li>
-                <Link
-                  href="/"
-                  className="text-slate-600 transition hover:text-rose-600"
-                >
-                  English (Global)
-                </Link>
-              </li>
               <li>
                 <Link
                   href="/th"
                   className="text-slate-600 transition hover:text-rose-600"
                 >
-                  ภาษาไทย (Thai)
+                  หน้าแรกภาษาไทย
+                </Link>
+              </li>
+              {TOOLS.map((tool) => (
+                <li key={`th-${tool.slug}`}>
+                  <Link
+                    href={tool.thHref}
+                    className="text-slate-600 transition hover:text-rose-600"
+                  >
+                    {tool.thName}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-900">
+              Company &amp; Legal
+            </h2>
+            <ul className="mt-3 space-y-2.5 text-sm">
+              <li>
+                <Link
+                  href="/about"
+                  className="text-slate-600 transition hover:text-rose-600"
+                >
+                  About {SITE_NAME}
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/th/youtube-thumbnail-downloader"
+                  href="/privacy-policy"
                   className="text-slate-600 transition hover:text-rose-600"
                 >
-                  ดาวน์โหลดปกคลิป YouTube
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/terms"
+                  className="text-slate-600 transition hover:text-rose-600"
+                >
+                  Terms of Service
                 </Link>
               </li>
             </ul>

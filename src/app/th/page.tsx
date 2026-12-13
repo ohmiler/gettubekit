@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Download, Eye, Palette, Clock, Zap } from "lucide-react";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 import { ThumbnailDownloader } from "@/components/tools/ThumbnailDownloader";
 import { FaqSection } from "@/components/FaqSection";
 
@@ -84,7 +84,7 @@ export default function ThaiHomePage() {
         </Link>
 
         <Link
-          href="/youtube-thumbnail-preview"
+          href="/th/youtube-thumbnail-preview"
           className="group rounded-2xl border border-zinc-200 bg-white p-5 transition hover:border-rose-300"
         >
           <Eye className="h-5 w-5 text-rose-600" />
@@ -100,7 +100,7 @@ export default function ThaiHomePage() {
         </Link>
 
         <Link
-          href="/youtube-thumbnail-palette"
+          href="/th/youtube-thumbnail-palette"
           className="group rounded-2xl border border-zinc-200 bg-white p-5 transition hover:border-rose-300"
         >
           <Palette className="h-5 w-5 text-rose-600" />
@@ -116,7 +116,7 @@ export default function ThaiHomePage() {
         </Link>
 
         <Link
-          href="/youtube-timestamp-link-generator"
+          href="/th/youtube-timestamp-link-generator"
           className="group rounded-2xl border border-zinc-200 bg-white p-5 transition hover:border-rose-300"
         >
           <Clock className="h-5 w-5 text-rose-600" />

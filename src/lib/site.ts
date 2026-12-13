@@ -6,8 +6,11 @@ export const SITE_NAME = "GetTubeKit";
 export interface ToolItem {
   slug: string;
   href: string;
+  thHref: string;
   name: string;
+  thName: string;
   shortName: string;
+  thShortName: string;
   description: string;
   badge: string;
   keywords: string[];
@@ -17,8 +20,11 @@ export const TOOLS: ToolItem[] = [
   {
     slug: "youtube-thumbnail-downloader",
     href: "/youtube-thumbnail-downloader",
+    thHref: "/th/youtube-thumbnail-downloader",
     name: "YouTube Thumbnail Downloader",
+    thName: "ดาวน์โหลดปกคลิป YouTube",
     shortName: "Thumbnail Downloader",
+    thShortName: "โหลดปกคลิป",
     description:
       "Download HD, 4K MaxRes, SD, and Shorts thumbnails in JPG, PNG, or WebP. Supports batch URLs and live resolution checks.",
     badge: "Most Popular",
@@ -32,8 +38,11 @@ export const TOOLS: ToolItem[] = [
   {
     slug: "youtube-thumbnail-preview",
     href: "/youtube-thumbnail-preview",
+    thHref: "/th/youtube-thumbnail-preview",
     name: "YouTube Thumbnail Previewer",
+    thName: "จำลองหน้าฟีด YouTube",
     shortName: "Thumbnail Preview",
+    thShortName: "พรีวิวปกคลิป",
     description:
       "Test your thumbnail and title on realistic Desktop, Mobile, and Dark Mode YouTube feeds alongside competing videos.",
     badge: "Creator Favorite",
@@ -47,8 +56,11 @@ export const TOOLS: ToolItem[] = [
   {
     slug: "youtube-thumbnail-palette",
     href: "/youtube-thumbnail-palette",
+    thHref: "/th/youtube-thumbnail-palette",
     name: "Thumbnail Color Palette Analyzer",
+    thName: "ดูชุดสีจากปกคลิป YouTube",
     shortName: "Color Palette",
+    thShortName: "ชุดสีปกคลิป",
     description:
       "Extract dominant HEX and RGB color palettes from any YouTube thumbnail or custom cover image in one click.",
     badge: "Design",
@@ -61,8 +73,11 @@ export const TOOLS: ToolItem[] = [
   {
     slug: "youtube-timestamp-link-generator",
     href: "/youtube-timestamp-link-generator",
+    thHref: "/th/youtube-timestamp-link-generator",
     name: "YouTube Timestamp & Embed Generator",
+    thName: "สร้างลิงก์ระบุเวลา & โค้ดฝัง YouTube",
     shortName: "Timestamp & Embed",
+    thShortName: "ลิงก์ระบุเวลา",
     description:
       "Create exact start-time share links, clean youtu.be short URLs, responsive HTML embeds, and chapter timestamps.",
     badge: "Utility",

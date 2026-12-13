@@ -4,12 +4,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PlaySquare, Menu, X, Globe } from "lucide-react";
 import { useState } from "react";
-import { SITE_NAME, TOOLS } from "@/lib/site";
+import { TOOLS } from "@/lib/site";
+
+function getToggleLocaleHref(pathname: string, isThai: boolean): string {
+  if (isThai) {
+    const stripped = pathname.replace(/^\/th/, "");
+    return stripped || "/";
+  }
+  const matchingTool = TOOLS.find((t) => t.href === pathname);
+  if (matchingTool) return matchingTool.thHref;
+  if (pathname === "/") return "/th";
+  return "/th";
+}
 
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const isThai = pathname.startsWith("/th");
+  const toggleHref = getToggleLocaleHref(pathname, isThai);
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md">
@@ -31,18 +43,19 @@ export function Navbar() {
           className="hidden items-center gap-1 md:flex"
         >
           {TOOLS.map((tool) => {
-            const active = pathname === tool.href;
+            const href = isThai ? tool.thHref : tool.href;
+            const active = pathname === href;
             return (
               <Link
                 key={tool.slug}
-                href={tool.href}
+                href={href}
                 className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   active
                     ? "bg-rose-50 text-rose-700"
                     : "text-slate-600 hover:bg-zinc-100 hover:text-slate-950"
                 }`}
               >
-                {tool.shortName}
+                {isThai ? tool.thShortName : tool.shortName}
               </Link>
             );
           })}
@@ -50,7 +63,7 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           <Link
-            href={isThai ? "/" : "/th"}
+            href={toggleHref}
             className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-zinc-300 hover:bg-zinc-50"
             title={isThai ? "Switch to English" : "เปลี่ยนเป็นภาษาไทย"}
           >
@@ -72,26 +85,29 @@ export function Navbar() {
       {open && (
         <div className="border-t border-zinc-200 bg-white px-4 py-3 md:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-            {TOOLS.map((tool) => (
-              <Link
-                key={tool.slug}
-                href={tool.href}
-                onClick={() => setOpen(false)}
-                className={`rounded-lg px-3 py-2.5 text-sm font-medium ${
-                  pathname === tool.href
-                    ? "bg-rose-50 text-rose-700"
-                    : "text-slate-700 hover:bg-zinc-100"
-                }`}
-              >
-                {tool.name}
-              </Link>
-            ))}
+            {TOOLS.map((tool) => {
+              const href = isThai ? tool.thHref : tool.href;
+              return (
+                <Link
+                  key={tool.slug}
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  className={`rounded-lg px-3 py-2.5 text-sm font-medium ${
+                    pathname === href
+                      ? "bg-rose-50 text-rose-700"
+                      : "text-slate-700 hover:bg-zinc-100"
+                  }`}
+                >
+                  {isThai ? tool.thName : tool.name}
+                </Link>
+              );
+            })}
             <Link
-              href="/th/youtube-thumbnail-downloader"
+              href={toggleHref}
               onClick={() => setOpen(false)}
               className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-zinc-100"
             >
-              ดาวน์โหลดปกคลิป YouTube (ภาษาไทย)
+              {isThai ? "Switch to English" : "เปลี่ยนเป็นภาษาไทย"}
             </Link>
           </nav>
         </div>

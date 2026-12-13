@@ -17,6 +17,11 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: `${SITE_URL}/youtube-timestamp-link-generator`,
+    languages: {
+      en: `${SITE_URL}/youtube-timestamp-link-generator`,
+      th: `${SITE_URL}/th/youtube-timestamp-link-generator`,
+      "x-default": `${SITE_URL}/youtube-timestamp-link-generator`,
+    },
   },
 };
 

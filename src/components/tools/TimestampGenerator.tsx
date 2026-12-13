@@ -4,7 +4,14 @@ import { useState } from "react";
 import { Copy, Check, ExternalLink, Clock, Code2, Link2 } from "lucide-react";
 import { extractYouTubeVideoId } from "@/lib/youtube";
 
-export function TimestampGenerator() {
+interface TimestampGeneratorProps {
+  locale?: "en" | "th";
+}
+
+export function TimestampGenerator({
+  locale = "en",
+}: TimestampGeneratorProps) {
+  const isThai = locale === "th";
   const [urlInput, setUrlInput] = useState(
     "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
   );
@@ -53,7 +60,9 @@ export function TimestampGenerator() {
         <div className="space-y-4">
           <div>
             <label className="text-xs font-semibold text-slate-700">
-              YouTube Video URL or ID
+              {isThai
+                ? "ลิงก์คลิป YouTube หรือรหัสวิดีโอ"
+                : "YouTube Video URL or ID"}
             </label>
             <input
               type="text"
@@ -67,11 +76,15 @@ export function TimestampGenerator() {
           <div>
             <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
               <Clock className="h-3.5 w-3.5 text-rose-600" />
-              Start Time ({totalSeconds} seconds)
+              {isThai
+                ? `เวลาเริ่มต้น (${totalSeconds} วินาที)`
+                : `Start Time (${totalSeconds} seconds)`}
             </label>
             <div className="mt-1.5 grid max-w-sm grid-cols-3 gap-3">
               <div>
-                <span className="text-[11px] text-slate-500">Hours</span>
+                <span className="text-[11px] text-slate-500">
+                  {isThai ? "ชั่วโมง" : "Hours"}
+                </span>
                 <input
                   type="number"
                   min={0}
@@ -81,7 +94,9 @@ export function TimestampGenerator() {
                 />
               </div>
               <div>
-                <span className="text-[11px] text-slate-500">Minutes</span>
+                <span className="text-[11px] text-slate-500">
+                  {isThai ? "นาที" : "Minutes"}
+                </span>
                 <input
                   type="number"
                   min={0}
@@ -92,7 +107,9 @@ export function TimestampGenerator() {
                 />
               </div>
               <div>
-                <span className="text-[11px] text-slate-500">Seconds</span>
+                <span className="text-[11px] text-slate-500">
+                  {isThai ? "วินาที" : "Seconds"}
+                </span>
                 <input
                   type="number"
                   min={0}
@@ -109,20 +126,26 @@ export function TimestampGenerator() {
 
       {!videoId ? (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-medium text-rose-700">
-          Enter a valid YouTube video URL or 11-character ID to generate links.
+          {isThai
+            ? "กรุณากรอกลิงก์คลิป YouTube หรือรหัสวิดีโอ 11 หลักให้ถูกต้องเพื่อสร้างลิงก์"
+            : "Enter a valid YouTube video URL or 11-character ID to generate links."}
         </div>
       ) : (
         <div className="space-y-4">
           {[
             {
               key: "short",
-              label: "Short Share Link (youtu.be)",
+              label: isThai
+                ? "ลิงก์สั้นพร้อมระบุเวลา (youtu.be)"
+                : "Short Share Link (youtu.be)",
               value: shortUrl,
               icon: Link2,
             },
             {
               key: "watch",
-              label: "Standard Watch Link (youtube.com)",
+              label: isThai
+                ? "ลิงก์เต็มพร้อมระบุเวลา (youtube.com)"
+                : "Standard Watch Link (youtube.com)",
               value: watchUrl,
               icon: Link2,
             },
@@ -144,11 +167,13 @@ export function TimestampGenerator() {
                   >
                     {copiedKey === key ? (
                       <>
-                        <Check className="h-3.5 w-3.5" /> Copied
+                        <Check className="h-3.5 w-3.5" />{" "}
+                        {isThai ? "คัดลอกแล้ว" : "Copied"}
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5" /> Copy
+                        <Copy className="h-3.5 w-3.5" />{" "}
+                        {isThai ? "คัดลอก" : "Copy"}
                       </>
                     )}
                   </button>
@@ -158,7 +183,8 @@ export function TimestampGenerator() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-zinc-50"
                   >
-                    Test <ExternalLink className="h-3 w-3" />
+                    {isThai ? "ทดสอบ" : "Test"}{" "}
+                    <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
               </div>
@@ -173,7 +199,9 @@ export function TimestampGenerator() {
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                 <Code2 className="h-3.5 w-3.5 text-rose-600" />
-                Responsive Privacy-Enhanced HTML Embed (youtube-nocookie)
+                {isThai
+                  ? "โค้ด HTML ฝังคลิปแบบ Responsive (youtube-nocookie)"
+                  : "Responsive Privacy-Enhanced HTML Embed (youtube-nocookie)"}
               </span>
               <button
                 type="button"
@@ -182,11 +210,13 @@ export function TimestampGenerator() {
               >
                 {copiedKey === "embed" ? (
                   <>
-                    <Check className="h-3.5 w-3.5" /> Copied
+                    <Check className="h-3.5 w-3.5" />{" "}
+                    {isThai ? "คัดลอกแล้ว" : "Copied"}
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5" /> Copy HTML
+                    <Copy className="h-3.5 w-3.5" />{" "}
+                    {isThai ? "คัดลอก HTML" : "Copy HTML"}
                   </>
                 )}
               </button>

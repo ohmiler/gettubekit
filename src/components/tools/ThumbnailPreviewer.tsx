@@ -18,6 +18,10 @@ import { extractYouTubeVideoId, getProxyThumbnailUrl } from "@/lib/youtube";
 
 type LayoutMode = "desktop" | "mobile" | "sidebar";
 
+interface ThumbnailPreviewerProps {
+  locale?: "en" | "th";
+}
+
 interface FeedCard {
   id: string;
   title: string;
@@ -67,23 +71,37 @@ const DEFAULT_THUMB =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs><linearGradient id="gu" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e11d48"/><stop offset="100%" stop-color="#4c0519"/></linearGradient></defs><rect width="1280" height="720" fill="url(#gu)"/><text x="90" y="325" fill="#ffffff" font-family="Arial,sans-serif" font-size="96" font-weight="900">YOUR THUMBNAIL</text><text x="90" y="430" fill="#fda4af" font-family="Arial,sans-serif" font-size="56" font-weight="700">Upload an image or paste a YouTube URL</text></svg>`
   );
 
-export function ThumbnailPreviewer() {
+export function ThumbnailPreviewer({ locale = "en" }: ThumbnailPreviewerProps) {
+  const isThai = locale === "th";
   const searchParams = useSearchParams();
-  const [urlInput, setUrlInput] = useState("");
-  const [thumbSrc, setThumbSrc] = useState<string>(DEFAULT_THUMB);
-  const [title, setTitle] = useState(
-    "How I Doubled My YouTube CTR in 7 Days (Real Breakdown)"
+  const initialId = extractYouTubeVideoId(searchParams.get("v") || "");
+
+  const [urlInput, setUrlInput] = useState(
+    initialId ? `https://www.youtube.com/watch?v=${initialId}` : ""
   );
-  const [channel, setChannel] = useState("Your Channel");
-  const [views, setViews] = useState("42K views");
-  const [timeAgo, setTimeAgo] = useState("5 hours ago");
+  const [thumbSrc, setThumbSrc] = useState<string>(
+    initialId
+      ? getProxyThumbnailUrl(initialId, "maxresdefault", false)
+      : DEFAULT_THUMB
+  );
+  const [title, setTitle] = useState(
+    isThai
+      ? "วิธีเพิ่มยอดคลิกปกคลิป YouTube เป็น 2 เท่าใน 7 วัน (วิเคราะห์จากเคสจริง)"
+      : "How I Doubled My YouTube CTR in 7 Days (Real Breakdown)"
+  );
+  const [channel, setChannel] = useState(
+    isThai ? "ช่องของคุณ" : "Your Channel"
+  );
+  const [views, setViews] = useState(
+    isThai ? "การดู 4.2 หมื่น ครั้ง" : "42K views"
+  );
+  const timeAgo = isThai ? "5 ชั่วโมงที่แล้ว" : "5 hours ago";
   const [duration, setDuration] = useState("12:48");
   const [layout, setLayout] = useState<LayoutMode>("desktop");
   const [darkMode, setDarkMode] = useState(false);
   const [slotIndex, setSlotIndex] = useState(0);
 
-  const loadFromVideoId = useCallback(async (id: string) => {
-    setThumbSrc(getProxyThumbnailUrl(id, "maxresdefault", false));
+  const fetchVideoMetadata = useCallback(async (id: string) => {
     try {
       const res = await fetch(`/api/video-info?id=${encodeURIComponent(id)}`);
       if (res.ok) {
@@ -97,20 +115,30 @@ export function ThumbnailPreviewer() {
   }, []);
 
   useEffect(() => {
-    const v = searchParams.get("v");
-    if (v) {
-      const id = extractYouTubeVideoId(v);
-      if (id) {
-        setUrlInput(`https://www.youtube.com/watch?v=${id}`);
-        loadFromVideoId(id);
-      }
-    }
-  }, [searchParams, loadFromVideoId]);
+    if (!initialId) return;
+    let cancelled = false;
+    fetch(`/api/video-info?id=${encodeURIComponent(initialId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        if (data.title) setTitle(data.title);
+        if (data.authorName) setChannel(data.authorName);
+      })
+      .catch(() => {
+        // Keep editable fields
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialId]);
 
   const handleLoadUrl = (e: React.FormEvent) => {
     e.preventDefault();
     const id = extractYouTubeVideoId(urlInput);
-    if (id) loadFromVideoId(id);
+    if (id) {
+      setThumbSrc(getProxyThumbnailUrl(id, "maxresdefault", false));
+      fetchVideoMetadata(id);
+    }
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -127,8 +155,8 @@ export function ThumbnailPreviewer() {
 
   const userCard: FeedCard = {
     id: "user",
-    title: title || "Untitled Video",
-    channel: channel || "Your Channel",
+    title: title || (isThai ? "ยังไม่ได้ตั้งชื่อคลิป" : "Untitled Video"),
+    channel: channel || (isThai ? "ช่องของคุณ" : "Your Channel"),
     views,
     timeAgo,
     duration,
@@ -151,7 +179,9 @@ export function ThumbnailPreviewer() {
           <div className="flex flex-wrap items-center gap-3">
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-rose-700">
               <Upload className="h-4 w-4" />
-              <span>Upload Thumbnail Image</span>
+              <span>
+                {isThai ? "อัปโหลดรูปปกคลิป" : "Upload Thumbnail Image"}
+              </span>
               <input
                 type="file"
                 accept="image/*"
@@ -160,7 +190,9 @@ export function ThumbnailPreviewer() {
               />
             </label>
             <span className="text-xs text-slate-400">
-              PNG, JPG, WebP (stays in your browser)
+              {isThai
+                ? "PNG, JPG, WebP (ประมวลผลในเครื่อง ไม่ส่งไฟล์ขึ้นเซิร์ฟเวอร์)"
+                : "PNG, JPG, WebP (stays in your browser)"}
             </span>
           </div>
 
@@ -169,7 +201,11 @@ export function ThumbnailPreviewer() {
               type="text"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              placeholder="Or paste a YouTube URL to load live thumbnail..."
+              placeholder={
+                isThai
+                  ? "หรือวางลิงก์คลิป YouTube เพื่อดึงปกและชื่อคลิปมาทดสอบ..."
+                  : "Or paste a YouTube URL to load live thumbnail..."
+              }
               className="h-10 flex-1 rounded-xl border border-zinc-300 bg-zinc-50 px-3 text-xs text-slate-900 focus:border-rose-500 focus:bg-white focus:outline-none"
             />
             <button
@@ -177,7 +213,7 @@ export function ThumbnailPreviewer() {
               className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800"
             >
               <Search className="h-3.5 w-3.5" />
-              Load
+              {isThai ? "ดึงข้อมูล" : "Load"}
             </button>
           </form>
         </div>
@@ -186,7 +222,7 @@ export function ThumbnailPreviewer() {
           <div>
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold text-slate-700">
-                Video Title
+                {isThai ? "ชื่อคลิปวิดีโอ" : "Video Title"}
               </label>
               <span
                 className={`inline-flex items-center gap-1 text-[11px] font-medium ${
@@ -198,7 +234,10 @@ export function ThumbnailPreviewer() {
                 ) : (
                   <CheckCircle2 className="h-3 w-3" />
                 )}
-                {titleLength} chars {titleWarning ? "(may truncate on mobile)" : "(ideal)"}
+                {titleLength}{" "}
+                {isThai
+                  ? `ตัวอักษร ${titleWarning ? "(อาจโดนตัดบนมือถือ)" : "(กำลังดี)"}`
+                  : `chars ${titleWarning ? "(may truncate on mobile)" : "(ideal)"}`}
               </span>
             </div>
             <input
@@ -212,7 +251,7 @@ export function ThumbnailPreviewer() {
           <div className="grid grid-cols-3 gap-2">
             <div>
               <label className="text-[11px] font-medium text-slate-500">
-                Channel
+                {isThai ? "ชื่อช่อง" : "Channel"}
               </label>
               <input
                 type="text"
@@ -223,7 +262,7 @@ export function ThumbnailPreviewer() {
             </div>
             <div>
               <label className="text-[11px] font-medium text-slate-500">
-                Views
+                {isThai ? "ยอดวิว" : "Views"}
               </label>
               <input
                 type="text"
@@ -234,7 +273,7 @@ export function ThumbnailPreviewer() {
             </div>
             <div>
               <label className="text-[11px] font-medium text-slate-500">
-                Duration
+                {isThai ? "ความยาวคลิป" : "Duration"}
               </label>
               <input
                 type="text"
@@ -251,9 +290,21 @@ export function ThumbnailPreviewer() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-xl border border-zinc-200 bg-white p-1">
           {[
-            { id: "desktop", label: "Desktop Feed", icon: Monitor },
-            { id: "mobile", label: "Mobile Feed", icon: Smartphone },
-            { id: "sidebar", label: "Suggested Sidebar", icon: ListVideo },
+            {
+              id: "desktop",
+              label: isThai ? "หน้าฟีดคอมพิวเตอร์" : "Desktop Feed",
+              icon: Monitor,
+            },
+            {
+              id: "mobile",
+              label: isThai ? "หน้าฟีดมือถือ" : "Mobile Feed",
+              icon: Smartphone,
+            },
+            {
+              id: "sidebar",
+              label: isThai ? "แถบคลิปแนะนำ" : "Suggested Sidebar",
+              icon: ListVideo,
+            },
           ].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -278,7 +329,7 @@ export function ThumbnailPreviewer() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-zinc-50"
           >
             <Shuffle className="h-3.5 w-3.5" />
-            Shuffle Position
+            {isThai ? "สลับตำแหน่ง" : "Shuffle Position"}
           </button>
 
           <button
@@ -289,12 +340,12 @@ export function ThumbnailPreviewer() {
             {darkMode ? (
               <>
                 <Sun className="h-3.5 w-3.5 text-amber-500" />
-                Light Mode
+                {isThai ? "โหมดสว่าง" : "Light Mode"}
               </>
             ) : (
               <>
                 <Moon className="h-3.5 w-3.5 text-indigo-600" />
-                Dark Mode
+                {isThai ? "โหมดมืด" : "Dark Mode"}
               </>
             )}
           </button>
@@ -325,7 +376,7 @@ export function ThumbnailPreviewer() {
                   </span>
                   {card.isUser && (
                     <span className="absolute left-2 top-2 rounded-md bg-rose-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow">
-                      Your Video
+                      {isThai ? "คลิปของคุณ" : "Your Video"}
                     </span>
                   )}
                 </div>

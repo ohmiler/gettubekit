@@ -19,6 +19,11 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: `${SITE_URL}/youtube-thumbnail-preview`,
+    languages: {
+      en: `${SITE_URL}/youtube-thumbnail-preview`,
+      th: `${SITE_URL}/th/youtube-thumbnail-preview`,
+      "x-default": `${SITE_URL}/youtube-thumbnail-preview`,
+    },
   },
   openGraph: {
     title: `YouTube Thumbnail Previewer & Feed Tester | ${SITE_NAME}`,
