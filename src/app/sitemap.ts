@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL, TOOLS } from "@/lib/site";
+import { GUIDES } from "@/lib/guides";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date("2026-12-13");
@@ -26,6 +27,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
         languages: {
           en: SITE_URL,
           th: `${SITE_URL}/th`,
+        },
+      },
+    },
+    {
+      url: `${SITE_URL}/guides`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.85,
+      alternates: {
+        languages: {
+          en: `${SITE_URL}/guides`,
+          th: `${SITE_URL}/th/guides`,
+        },
+      },
+    },
+    {
+      url: `${SITE_URL}/th/guides`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.8,
+      alternates: {
+        languages: {
+          en: `${SITE_URL}/guides`,
+          th: `${SITE_URL}/th/guides`,
         },
       },
     },
@@ -75,5 +100,37 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   }));
 
-  return [...staticRoutes, ...enToolRoutes, ...thToolRoutes];
+  const enGuideRoutes: MetadataRoute.Sitemap = GUIDES.map((guide) => ({
+    url: `${SITE_URL}/guides/${guide.slug}`,
+    lastModified: new Date(guide.updatedAt),
+    changeFrequency: "monthly",
+    priority: 0.75,
+    alternates: {
+      languages: {
+        en: `${SITE_URL}/guides/${guide.slug}`,
+        th: `${SITE_URL}/th/guides/${guide.slug}`,
+      },
+    },
+  }));
+
+  const thGuideRoutes: MetadataRoute.Sitemap = GUIDES.map((guide) => ({
+    url: `${SITE_URL}/th/guides/${guide.slug}`,
+    lastModified: new Date(guide.updatedAt),
+    changeFrequency: "monthly",
+    priority: 0.75,
+    alternates: {
+      languages: {
+        en: `${SITE_URL}/guides/${guide.slug}`,
+        th: `${SITE_URL}/th/guides/${guide.slug}`,
+      },
+    },
+  }));
+
+  return [
+    ...staticRoutes,
+    ...enToolRoutes,
+    ...thToolRoutes,
+    ...enGuideRoutes,
+    ...thGuideRoutes,
+  ];
 }

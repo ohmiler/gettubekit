@@ -45,6 +45,14 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/guides"
+                  className="text-slate-600 transition hover:text-rose-600"
+                >
+                  Creator Guides
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -71,6 +79,14 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/th/guides"
+                  className="text-slate-600 transition hover:text-rose-600"
+                >
+                  คู่มือครีเอเตอร์ YouTube
+                </Link>
+              </li>
             </ul>
           </div>
 

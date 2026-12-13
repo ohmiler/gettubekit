@@ -1,0 +1,87 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, BookOpen, Clock } from "lucide-react";
+import { GUIDES } from "@/lib/guides";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "YouTube Creator Guides — Thumbnails, Banners, Colors & Embeds",
+  description: `Practical, no-fluff YouTube creator guides by ${SITE_NAME}: exact thumbnail and banner sizes, CTR testing checklists, color palette design, and timestamp embeds.`,
+  alternates: {
+    canonical: `${SITE_URL}/guides`,
+    languages: {
+      en: `${SITE_URL}/guides`,
+      th: `${SITE_URL}/th/guides`,
+      "x-default": `${SITE_URL}/guides`,
+    },
+  },
+};
+
+export default function GuidesIndexPage() {
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <nav aria-label="Breadcrumb" className="mb-6 text-xs text-slate-500">
+        <ol className="flex items-center gap-2">
+          <li>
+            <Link href="/" className="hover:text-rose-600">
+              Home
+            </Link>
+          </li>
+          <li>/</li>
+          <li className="font-medium text-slate-800">Creator Guides</li>
+        </ol>
+      </nav>
+
+      <header className="max-w-3xl">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700 ring-1 ring-rose-200/80">
+          <BookOpen className="h-3.5 w-3.5" />
+          Practical Playbooks
+        </span>
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+          YouTube Creator Guides
+        </h1>
+        <p className="mt-3 text-base leading-relaxed text-slate-600">
+          Concise, reference-grade guides on YouTube thumbnail sizing, banner
+          safe zones, CTR testing, color contrast, and privacy-friendly video
+          embeds.
+        </p>
+      </header>
+
+      <section className="mt-10 grid gap-5 sm:grid-cols-2">
+        {GUIDES.map((guide) => {
+          const content = guide.en;
+          return (
+            <Link
+              key={guide.slug}
+              href={`/guides/${guide.slug}`}
+              className="group flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs transition hover:border-rose-300 hover:shadow-md"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="rounded-full bg-rose-50 px-2.5 py-1 font-semibold text-rose-700">
+                    {content.category}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-slate-500">
+                    <Clock className="h-3.5 w-3.5" />
+                    {content.readTime}
+                  </span>
+                </div>
+                <h2 className="mt-4 text-lg font-bold leading-snug text-slate-950 group-hover:text-rose-600">
+                  {content.title}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  {content.summary}
+                </p>
+              </div>
+
+              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-600">
+                Read guide
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          );
+        })}
+      </section>
+    </div>
+  );
+}

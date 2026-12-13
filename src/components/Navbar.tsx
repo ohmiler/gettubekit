@@ -13,6 +13,9 @@ function getToggleLocaleHref(pathname: string, isThai: boolean): string {
   }
   const matchingTool = TOOLS.find((t) => t.href === pathname);
   if (matchingTool) return matchingTool.thHref;
+  if (pathname === "/guides" || pathname.startsWith("/guides/")) {
+    return `/th${pathname}`;
+  }
   if (pathname === "/") return "/th";
   return "/th";
 }
@@ -59,6 +62,16 @@ export function Navbar() {
               </Link>
             );
           })}
+          <Link
+            href={isThai ? "/th/guides" : "/guides"}
+            className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+              pathname.startsWith(isThai ? "/th/guides" : "/guides")
+                ? "bg-rose-50 text-rose-700"
+                : "text-slate-600 hover:bg-zinc-100 hover:text-slate-950"
+            }`}
+          >
+            {isThai ? "คู่มือ" : "Guides"}
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -102,6 +115,17 @@ export function Navbar() {
                 </Link>
               );
             })}
+            <Link
+              href={isThai ? "/th/guides" : "/guides"}
+              onClick={() => setOpen(false)}
+              className={`rounded-lg px-3 py-2.5 text-sm font-medium ${
+                pathname.startsWith(isThai ? "/th/guides" : "/guides")
+                  ? "bg-rose-50 text-rose-700"
+                  : "text-slate-700 hover:bg-zinc-100"
+              }`}
+            >
+              {isThai ? "คู่มือครีเอเตอร์ YouTube" : "Creator Guides"}
+            </Link>
             <Link
               href={toggleHref}
               onClick={() => setOpen(false)}
