@@ -14,6 +14,7 @@ import {
   Palette,
   AlertCircle,
   Loader2,
+  FolderArchive,
 } from "lucide-react";
 import {
   THUMBNAIL_VARIANTS,
@@ -23,6 +24,7 @@ import {
   getDirectThumbnailUrl,
   getProxyThumbnailUrl,
 } from "@/lib/youtube";
+import { createZipBlob, ZipEntry } from "@/lib/zip";
 
 type ImageFormat = "jpg" | "png" | "webp";
 
@@ -58,6 +60,9 @@ const COPY = {
     batchHeading: "Batch HD Thumbnails",
     downloadBest: "Download HD",
     framesHeading: "Auto-Generated Video Frames",
+    downloadAllZip: "Download All as ZIP",
+    zipping: "Zipping",
+    allSizes: "All sizes",
   },
   th: {
     singleTab: "คลิปเดียว",
@@ -79,6 +84,9 @@ const COPY = {
     batchHeading: "รูปปก HD แบบหลายคลิปพร้อมกัน",
     downloadBest: "ดาวน์โหลด HD",
     framesHeading: "เฟรมอัตโนมัติจากในคลิป",
+    downloadAllZip: "ดาวน์โหลดทั้งหมด (.ZIP)",
+    zipping: "กำลังรวมไฟล์",
+    allSizes: "ดูทุกขนาด",
   },
 } as const;
 
@@ -97,6 +105,7 @@ export function ThumbnailDownloader({ locale = "en" }: ThumbnailDownloaderProps)
   const [format, setFormat] = useState<ImageFormat>("jpg");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [downloadingKey, setDownloadingKey] = useState<string | null>(null);
+  const [zipProgress, setZipProgress] = useState<string | null>(null);
   const [loadedSizes, setLoadedSizes] = useState<
     Record<string, { w: number; h: number; ok: boolean }>
   >({});
@@ -218,6 +227,115 @@ export function ThumbnailDownloader({ locale = "en" }: ThumbnailDownloaderProps)
       window.open(getDirectThumbnailUrl(id, variant), "_blank", "noopener");
     } finally {
       setDownloadingKey(null);
+    }
+  };
+
+  const fetchConvertedBytes = async (
+    id: string,
+    variant: ThumbnailVariant["key"],
+    targetFormat: ImageFormat
+  ): Promise<Uint8Array | null> => {
+    const proxyUrl = getProxyThumbnailUrl(id, variant, false);
+    const response = await fetch(proxyUrl);
+    if (!response.ok) return null;
+    const blob = await response.blob();
+
+    if (targetFormat === "jpg") {
+      const buf = await blob.arrayBuffer();
+      return new Uint8Array(buf);
+    }
+
+    const bitmap = await createImageBitmap(blob);
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(bitmap, 0, 0);
+
+    const mime = targetFormat === "png" ? "image/png" : "image/webp";
+    const convertedBlob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, mime, 0.94)
+    );
+    if (!convertedBlob) return null;
+    return new Uint8Array(await convertedBlob.arrayBuffer());
+  };
+
+  const triggerZipDownload = (entries: ZipEntry[], filename: string) => {
+    if (entries.length === 0) return;
+    const zipBlob = createZipBlob(entries);
+    const url = URL.createObjectURL(zipBlob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2500);
+  };
+
+  const handleDownloadSingleZip = async () => {
+    if (!videoId || zipProgress) return;
+    const availableVariants = mainVariants.filter((v) => {
+      const info = loadedSizes[v.key];
+      if (!info) return true;
+      return info.ok && !(v.key === "maxresdefault" && info.w <= 120);
+    });
+
+    const entries: ZipEntry[] = [];
+    try {
+      for (let i = 0; i < availableVariants.length; i++) {
+        const variant = availableVariants[i];
+        setZipProgress(`${i + 1}/${availableVariants.length}`);
+        try {
+          const bytes = await fetchConvertedBytes(videoId, variant.key, format);
+          if (bytes && bytes.length > 0) {
+            entries.push({
+              name: `gettubekit-${videoId}-${variant.key}.${format}`,
+              data: bytes,
+            });
+          }
+        } catch {
+          // Skip unavailable variant
+        }
+      }
+      triggerZipDownload(entries, `gettubekit-${videoId}-all-${format}.zip`);
+    } finally {
+      setZipProgress(null);
+    }
+  };
+
+  const handleDownloadBatchZip = async () => {
+    if (batchIds.length === 0 || zipProgress) return;
+    const entries: ZipEntry[] = [];
+    try {
+      for (let i = 0; i < batchIds.length; i++) {
+        const id = batchIds[i];
+        setZipProgress(`${i + 1}/${batchIds.length}`);
+        try {
+          // Try maxresdefault first, fallback to hqdefault if unavailable
+          let bytes = await fetchConvertedBytes(id, "maxresdefault", format);
+          let usedVariant: ThumbnailVariant["key"] = "maxresdefault";
+          if (!bytes || bytes.length < 2500) {
+            bytes = await fetchConvertedBytes(id, "hqdefault", format);
+            usedVariant = "hqdefault";
+          }
+          if (bytes && bytes.length > 0) {
+            entries.push({
+              name: `gettubekit-${id}-${usedVariant}.${format}`,
+              data: bytes,
+            });
+          }
+        } catch {
+          // Skip failed video
+        }
+      }
+      triggerZipDownload(
+        entries,
+        `gettubekit-batch-${entries.length}-${format}.zip`
+      );
+    } finally {
+      setZipProgress(null);
     }
   };
 
@@ -378,6 +496,24 @@ export function ThumbnailDownloader({ locale = "en" }: ThumbnailDownloaderProps)
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={Boolean(zipProgress)}
+                onClick={handleDownloadSingleZip}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {zipProgress ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    {t.zipping} ({zipProgress})
+                  </>
+                ) : (
+                  <>
+                    <FolderArchive className="h-3.5 w-3.5" />
+                    {t.downloadAllZip}
+                  </>
+                )}
+              </button>
               <Link
                 href={`${locale === "th" ? "/th" : ""}/youtube-thumbnail-preview?v=${videoId}`}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
@@ -561,9 +697,29 @@ export function ThumbnailDownloader({ locale = "en" }: ThumbnailDownloaderProps)
       {/* Batch Results */}
       {batchIds.length > 0 && (
         <div className="mt-8 space-y-4">
-          <h2 className="text-lg font-bold text-slate-950">
-            {t.batchHeading} ({batchIds.length})
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-bold text-slate-950">
+              {t.batchHeading} ({batchIds.length})
+            </h2>
+            <button
+              type="button"
+              disabled={Boolean(zipProgress)}
+              onClick={handleDownloadBatchZip}
+              className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {zipProgress ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  {t.zipping} ({zipProgress})
+                </>
+              ) : (
+                <>
+                  <FolderArchive className="h-4 w-4" />
+                  {t.downloadAllZip} ({format.toUpperCase()})
+                </>
+              )}
+            </button>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {batchIds.map((id) => (
               <div
@@ -596,7 +752,7 @@ export function ThumbnailDownloader({ locale = "en" }: ThumbnailDownloaderProps)
                       }}
                       className="rounded-lg border border-zinc-200 px-2 py-1.5 text-xs font-medium text-slate-600 hover:bg-zinc-50"
                     >
-                      All sizes
+                      {t.allSizes}
                     </button>
                   </div>
                 </div>
