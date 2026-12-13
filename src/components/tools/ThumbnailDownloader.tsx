@@ -112,7 +112,11 @@ export function ThumbnailDownloader({ locale = "en" }: ThumbnailDownloaderProps)
     try {
       const res = await fetch(`/api/video-info?id=${encodeURIComponent(id)}`);
       if (res.ok) {
-        const data = await res.json();
+        const data = (await res.json()) as {
+          title?: string;
+          authorName?: string;
+          authorUrl?: string;
+        };
         setMeta({
           title: data.title || "",
           authorName: data.authorName || "",

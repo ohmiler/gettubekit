@@ -6,6 +6,7 @@ import {
   Eye,
   Palette,
   Clock,
+  LayoutTemplate,
   Zap,
   ShieldCheck,
   Globe2,
@@ -35,6 +36,7 @@ const TOOL_ICONS = {
   "youtube-thumbnail-preview": Eye,
   "youtube-thumbnail-palette": Palette,
   "youtube-timestamp-link-generator": Clock,
+  "youtube-banner-preview": LayoutTemplate,
 } as const;
 
 const HOME_FAQS = [

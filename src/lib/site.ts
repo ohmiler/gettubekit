@@ -87,4 +87,22 @@ export const TOOLS: ToolItem[] = [
       "youtube responsive embed generator",
     ],
   },
+  {
+    slug: "youtube-banner-preview",
+    href: "/youtube-banner-preview",
+    thHref: "/th/youtube-banner-preview",
+    name: "YouTube Banner Safe-Zone Previewer",
+    thName: "เช็กกรอบปกช่อง YouTube (Safe Zone)",
+    shortName: "Banner Preview",
+    thShortName: "เช็กปกช่อง",
+    description:
+      "Preview your 2560×1440 YouTube channel banner across TV, Desktop, Tablet, and Mobile safe zones, plus download a free PNG template.",
+    badge: "New",
+    keywords: [
+      "youtube banner safe zone",
+      "youtube channel art previewer",
+      "youtube banner size 2560x1440",
+      "youtube banner template png",
+    ],
+  },
 ];

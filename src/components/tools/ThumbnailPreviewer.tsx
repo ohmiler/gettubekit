@@ -105,7 +105,10 @@ export function ThumbnailPreviewer({ locale = "en" }: ThumbnailPreviewerProps) {
     try {
       const res = await fetch(`/api/video-info?id=${encodeURIComponent(id)}`);
       if (res.ok) {
-        const data = await res.json();
+        const data = (await res.json()) as {
+          title?: string;
+          authorName?: string;
+        };
         if (data.title) setTitle(data.title);
         if (data.authorName) setChannel(data.authorName);
       }
@@ -118,7 +121,13 @@ export function ThumbnailPreviewer({ locale = "en" }: ThumbnailPreviewerProps) {
     if (!initialId) return;
     let cancelled = false;
     fetch(`/api/video-info?id=${encodeURIComponent(initialId)}`)
-      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (res) =>
+          (res.ok ? res.json() : null) as Promise<{
+            title?: string;
+            authorName?: string;
+          } | null>
+      )
       .then((data) => {
         if (cancelled || !data) return;
         if (data.title) setTitle(data.title);

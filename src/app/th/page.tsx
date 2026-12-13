@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Download, Eye, Palette, Clock, Zap } from "lucide-react";
+import {
+  ArrowRight,
+  Download,
+  Eye,
+  Palette,
+  Clock,
+  LayoutTemplate,
+  Zap,
+} from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 import { ThumbnailDownloader } from "@/components/tools/ThumbnailDownloader";
 import { FaqSection } from "@/components/FaqSection";
@@ -66,7 +74,7 @@ export default function ThaiHomePage() {
         <ThumbnailDownloader locale="th" />
       </section>
 
-      <section className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Link
           href="/th/youtube-thumbnail-downloader"
           className="group rounded-2xl border border-zinc-200 bg-white p-5 transition hover:border-rose-300"
@@ -125,6 +133,22 @@ export default function ThaiHomePage() {
           </h2>
           <p className="mt-1 text-xs text-slate-600">
             สร้างลิงก์เปิดคลิปตรงวินาทีที่ต้องการ พร้อมโค้ดฝังเว็บแบบ Responsive
+          </p>
+          <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-rose-600">
+            เปิดใช้งาน <ArrowRight className="h-3.5 w-3.5" />
+          </span>
+        </Link>
+
+        <Link
+          href="/th/youtube-banner-preview"
+          className="group rounded-2xl border border-zinc-200 bg-white p-5 transition hover:border-rose-300"
+        >
+          <LayoutTemplate className="h-5 w-5 text-rose-600" />
+          <h2 className="mt-3 text-sm font-bold text-slate-950 group-hover:text-rose-600">
+            เช็กกรอบปกช่อง YouTube
+          </h2>
+          <p className="mt-1 text-xs text-slate-600">
+            ทดสอบปกช่อง 2560×1440 ทั้งมือถือ คอม TV พร้อมดาวน์โหลดเทมเพลต PNG
           </p>
           <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-rose-600">
             เปิดใช้งาน <ArrowRight className="h-3.5 w-3.5" />

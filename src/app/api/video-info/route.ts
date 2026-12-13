@@ -27,7 +27,13 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const data = await res.json();
+    const data = (await res.json()) as {
+      title?: string;
+      author_name?: string;
+      author_url?: string;
+      thumbnail_width?: number;
+      thumbnail_height?: number;
+    };
     return NextResponse.json(
       {
         id,
